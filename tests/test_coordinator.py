@@ -438,3 +438,52 @@ class TestAccentedNumberedSections(unittest.TestCase):
             }
         )
         self.assertEqual(day.entrees, ["Cheeseburger", "Chicken Nuggets"])
+
+
+# A real USD 230 (Spring Hill, KS) elementary lunch, 2026-12-01: no section
+# headings and no food categories, the main dish listed first.
+USD230_LUNCH = {
+    "date": "2026-12-01",
+    "menu_items": [
+        item("Soft Shell Taco", ""),
+        item("Tostitos Scoops", ""),
+        item("Ranchero Beans", ""),
+        item("Garden Bar", ""),
+        item("Assorted Fresh Fruit", ""),
+        item("Fruit Choices", ""),
+    ],
+}
+
+
+class TestFlatUncategorizedMenu(unittest.TestCase):
+    """USD 230-style menus: one flat list, nothing categorized."""
+
+    def test_first_item_is_the_entree(self):
+        day = parse_day(USD230_LUNCH)
+        self.assertTrue(day.has_entrees)
+        self.assertEqual(day.entrees, ["Soft Shell Taco"])
+        self.assertEqual(day.summary, "Soft Shell Taco")
+
+    def test_rest_stay_sides(self):
+        day = parse_day(USD230_LUNCH)
+        self.assertEqual(
+            day.sides,
+            ["Tostitos Scoops", "Ranchero Beans", "Garden Bar",
+             "Assorted Fresh Fruit", "Fruit Choices"],
+        )
+        self.assertTrue(day.items[0].is_entree)
+        self.assertFalse(day.items[0].is_side)
+
+    def test_categorized_flat_menu_is_left_alone(self):
+        day = parse_day({"date": "2026-12-01", "menu_items": [
+            item("Apple Slices", "fruit"),
+            item("Carrots", "vegetable"),
+        ]})
+        self.assertFalse(day.has_entrees)
+
+    def test_headed_menu_is_left_alone(self):
+        day = parse_day({"date": "2026-12-01", "menu_items": [
+            section("Sides"),
+            item("Tostitos Scoops", ""),
+        ]})
+        self.assertFalse(day.has_entrees)

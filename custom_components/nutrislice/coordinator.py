@@ -417,6 +417,25 @@ def parse_day(raw_day: dict[str, Any]) -> ParsedDayMenu:
             )
         )
 
+    first = parsed_items[0] if parsed_items else None
+    if (
+        first is not None
+        and not entrees
+        and first.is_side
+        and "General" in categories
+        and len(categories) == 1
+        and not any(p.category for p in parsed_items)
+    ):
+        # Some districts (e.g. USD 230) publish a flat list with no section
+        # headings and no food categories, main dish first. Without this, every
+        # item is a side, has_entrees is False, and school days read
+        # "No Menu Scheduled". Promote the first item to the entree.
+        first.is_entree, first.is_side = True, False
+        entrees.append(first.name)
+        for group in (sides, fruits, vegetables):
+            if first.name in group:
+                group.remove(first.name)
+
     has_menu = len(parsed_items) > 0
 
     return ParsedDayMenu(
