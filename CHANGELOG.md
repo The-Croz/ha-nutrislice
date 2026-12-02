@@ -3,6 +3,16 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.7.1] - 2026-12-02
+
+### Fixed
+- **Districts that publish a flat, uncategorized menu showed "No Menu Scheduled" on school days.** Some districts, such as USD 230 (Spring Hill, KS), list each day as one plain list with no section headings and no food categories, main dish first. Every item was treated as a side, so Today and Tomorrow read `No Menu Scheduled`, the calendar had no events, and calendar sync copied nothing. When a day has no headings, no categories, and no entree, the first item is now the entree. Menus with headings or categories are unchanged. Thanks @erikankrom.
+
+## [1.7.0] - 2026-11-27
+
+### Fixed
+- **Districts with accented, numbered entree headings showed "No Menu Scheduled" on school days.** Philadelphia lists each meal under "Entrée 1", "Entrée 2" and leaves most items uncategorized; the accented heading wasn't recognized, so everything became a side. Accents are now ignored when matching headings, and under a numbered heading the first item is the main and the rest are that meal's sides. Thanks @leboff.
+
 ## [1.6.1] - 2026-09-19
 
 ### Fixed
